@@ -1,0 +1,4 @@
+<resources>
+  <color name="paper">#17151b</color><color name="ink">#ece7ef</color><color name="soft">#a69eae</color><color name="shell">#b79be0</color><color name="on_shell">#1d1526</color>
+  <bool name="light_bars">false</bool>
+</resources>

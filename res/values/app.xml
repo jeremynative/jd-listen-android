@@ -1,0 +1,8 @@
+<resources>
+  <color name="paper">#f6f3ee</color><color name="ink">#211d26</color><color name="soft">#6b6472</color><color name="shell">#5a3e85</color><color name="on_shell">#ffffff</color>
+  <bool name="light_bars">true</bool><color name="icon_back">#5a3d85</color>
+  <style name="App" parent="@android:style/Theme.DeviceDefault.DayNight">
+    <item name="android:windowActionBar">false</item><item name="android:windowNoTitle">true</item>
+    <item name="android:windowBackground">@color/paper</item><item name="android:colorAccent">@color/shell</item>
+  </style>
+</resources>

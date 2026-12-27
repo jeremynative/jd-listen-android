@@ -1,0 +1,5 @@
+- First version: your library and player, with the book on the lock screen, headset buttons, and "Add to JD Listen" in the share menu.
+  Test: open the app, enter your PC's address (Tailscale on) and play a book.
+  Test: lock the phone; the book keeps playing and the lock screen has pause and 15 seconds back and forward.
+  Test: share a PDF from another app to "Add to JD Listen"; it appears in the library.
+  Test: save a book for offline (the three dots next to it), turn on airplane mode, close and open the app, and play it.
