@@ -7,5 +7,5 @@ Tailscale, for example). Without a JD Listen server it does nothing.
 
 - `build.sh` builds the APK with the Android SDK's own tools. No Gradle and no libraries.
 - Every push to `main` publishes a signed APK as release `apk-N`; add this repository to Obtainium to get updates.
-- The page calls `JDAndroid.state(json)`; the app calls `jdPhone(what, value)` in the page.
+- The page calls `JDAndroid.state(json)`; the app calls `jdPhone(what, value)` in the page. The sound is played by `Voice.java`, so that music from other apps can go on.
 - `WHATS_NEW.md`: newest entry on top, with indented `Test:` lines; it becomes the release notes.

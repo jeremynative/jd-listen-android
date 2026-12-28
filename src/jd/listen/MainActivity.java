@@ -12,6 +12,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.provider.OpenableColumns;
 import android.text.InputType;
+import android.util.Base64;
 import android.view.Gravity;
 import android.view.View;
 import android.view.WindowInsets;
@@ -50,6 +51,7 @@ public class MainActivity extends Activity {
     private FrameLayout root;
     private WebView web;
     private View panel;
+    private Voice book, sample;
     private ValueCallback<Uri[]> picking;
     private String waiting; // shared text, until the page is there
 
@@ -57,6 +59,8 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         open = this;
+        book = new Voice(this, what -> heard("book", what));
+        sample = new Voice(this, what -> heard("sample", what));
         root = new FrameLayout(this);
         root.setBackgroundColor(getColor(R.color.paper));
         root.setOnApplyWindowInsetsListener((v, all) -> {
@@ -116,6 +120,8 @@ public class MainActivity extends Activity {
             web.setWebChromeClient(new Chrome());
             root.addView(web, 0, new FrameLayout.LayoutParams(-1, -1));
         }
+        book.unload();
+        sample.unload();
         web.loadUrl(server() + "/");
     }
 
@@ -169,6 +175,7 @@ public class MainActivity extends Activity {
             root.removeView(v);
             v.destroy();
             web = null;
+            book.unload();
             stopService(new Intent(MainActivity.this, PlayService.class));
             show();
             return true;
@@ -211,6 +218,57 @@ public class MainActivity extends Activity {
         public void address() {
             MAIN.post(() -> ask(server()));
         }
+
+        // The sound: "book" is the book, "sample" a voice being tried.
+        @JavascriptInterface
+        public boolean load(String id, String base64) {
+            return voice(id).load(Base64.decode(base64, Base64.DEFAULT));
+        }
+
+        @JavascriptInterface
+        public boolean start(String id) {
+            return voice(id).start();
+        }
+
+        @JavascriptInterface
+        public void stop(String id) {
+            voice(id).stop();
+        }
+
+        @JavascriptInterface
+        public void unload(String id) {
+            voice(id).unload();
+        }
+
+        @JavascriptInterface
+        public void seek(String id, double seconds) {
+            voice(id).seek(seconds);
+        }
+
+        @JavascriptInterface
+        public void speed(String id, double v) {
+            voice(id).speed(v);
+        }
+
+        @JavascriptInterface
+        public double at(String id) {
+            return voice(id).at();
+        }
+
+        @JavascriptInterface
+        public void music(String how) {
+            voice("book").music(how);
+        }
+    }
+
+    private Voice voice(String id) {
+        return id.equals("sample") ? sample : book;
+    }
+
+    private void heard(String id, String what) {
+        MAIN.post(() -> {
+            if (web != null) web.evaluateJavascript("window.jdSound&&jdSound('" + id + "','" + what + "')", null);
+        });
     }
 
     /** Calls jdPhone(what, value) in the page. */
@@ -408,6 +466,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         if (open == this) open = null;
+        book.unload();
+        sample.unload();
         stopService(new Intent(this, PlayService.class));
         if (web != null) web.destroy();
         super.onDestroy();
