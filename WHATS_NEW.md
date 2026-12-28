@@ -1,3 +1,8 @@
+- A new look: an orange icon with headphones and a book, so it no longer resembles On This Site, and orange buttons instead of purple.
+  Test: update, then find the orange icon on your home screen.
+- A summary of any book, and answers to questions about it or about anything else (your PC must be in reach).
+  Test: open a book, tap the question bubble at the top, tap Summary of this book, then Make a summary.
+  Test: in the same place tap Explain what I just heard, or type a question.
 - Save a whole book as an MP3 in Downloads.
   Test: open a book, tap the three dots, tap Save as MP3.
 - Share a web page to JD Listen and it opens as a book to listen to; slides and saved web pages can be shared too.
