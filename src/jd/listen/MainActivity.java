@@ -190,7 +190,7 @@ public class MainActivity extends Activity {
             if (picking != null) picking.onReceiveValue(null);
             picking = to;
             Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*").putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
-                .putExtra(Intent.EXTRA_MIME_TYPES, new String[] {"application/pdf", "application/epub+zip", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "text/plain", "text/markdown"});
+                .putExtra(Intent.EXTRA_MIME_TYPES, String.join(",", p.getAcceptTypes()).startsWith("image") ? new String[] {"image/*"} : TYPES);
             try {
                 startActivityForResult(i, 1);
                 return true;
@@ -221,15 +221,22 @@ public class MainActivity extends Activity {
             MAIN.post(() -> ask(server()));
         }
 
-        /** Saves a book as an MP3 in Downloads; Android shows how far it is. */
+        /** The page asks what this version of the app can do. */
+        @JavascriptInterface
+        public boolean can(String what) {
+            return "files".equals(what);
+        }
+
+        /** Saves a book (MP3), its text or his notes in Downloads; Android shows how far it is. */
         @JavascriptInterface
         public void save(String path, String title) {
             if (!path.startsWith("/api/books/")) return;
             String name = title.replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]", " ").trim();
             if (name.length() > 100) name = name.substring(0, 100).trim();
-            DownloadManager.Request r = new DownloadManager.Request(Uri.parse(server() + path)).setTitle(title).setMimeType("audio/mpeg")
+            String file = path.split("\\?")[0], end = file.endsWith(".md") ? ".md" : file.endsWith(".txt") ? ".txt" : ".mp3";
+            DownloadManager.Request r = new DownloadManager.Request(Uri.parse(server() + path)).setTitle(title).setMimeType(end.equals(".mp3") ? "audio/mpeg" : "text/plain")
                 .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
-                .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, (name.isEmpty() ? "Book" : name) + ".mp3");
+                .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, (name.isEmpty() ? "Book" : name) + end);
             getSystemService(DownloadManager.class).enqueue(r);
         }
 
@@ -430,6 +437,9 @@ public class MainActivity extends Activity {
         }).start();
     }
 
+    private static final String[] TYPES = {"application/pdf", "application/epub+zip", "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "application/vnd.openxmlformats-officedocument.presentationml.presentation", "application/rtf", "text/*", "audio/*"};
+
     private JSONObject upload(String to, Uri u) throws IOException, JSONException {
         String name = null, k = UUID.randomUUID().toString().replace("-", "");
         try (Cursor c = getContentResolver().query(u, new String[] {OpenableColumns.DISPLAY_NAME}, null, null, null)) {
@@ -437,7 +447,7 @@ public class MainActivity extends Activity {
         }
         if (name == null) name = "Shared file";
         String type = String.valueOf(getContentResolver().getType(u));
-        if (!name.matches("(?i).*\\.(pdf|epub|docx|txt|md)")) name += type.contains("pdf") ? ".pdf" : type.contains("epub") ? ".epub" : type.contains("word") ? ".docx" : ".txt";
+        if (!name.matches("(?i).*\\.(pdf|epub|docx|pptx|rtf|html?|txt|md|mp3|m4a|wav|flac|ogg|opus|aac|webm|mp4)")) name += type.contains("pdf") ? ".pdf" : type.contains("epub") ? ".epub" : type.contains("word") ? ".docx" : type.contains("presentation") ? ".pptx" : type.contains("rtf") ? ".rtf" : type.contains("html") ? ".html" : type.contains("audio/mpeg") ? ".mp3" : type.contains("wav") ? ".wav" : type.contains("ogg") || type.contains("opus") ? ".ogg" : type.startsWith("audio") ? ".m4a" : ".txt";
         HttpURLConnection h = (HttpURLConnection) new URL(to + "/api/upload").openConnection();
         try (InputStream in = getContentResolver().openInputStream(u)) {
             if (in == null) throw new IOException("the file could not be opened");
