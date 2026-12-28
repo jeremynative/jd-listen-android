@@ -1,3 +1,5 @@
+- The ring, the headset and the lock screen can start a paused book again, and skip in it, with the screen off.
+  Test: play a book, lock the phone, pause it, wait a minute or two, then press play and skip from the glasses or the lock screen.
 - First version: your library and player, with the book on the lock screen, headset buttons, and "Add to JD Listen" in the share menu.
   Test: open the app, enter your PC's address (Tailscale on) and play a book.
   Test: lock the phone; the book keeps playing and the lock screen has pause and 15 seconds back and forward.

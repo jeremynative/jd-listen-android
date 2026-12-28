@@ -34,7 +34,7 @@ import org.json.JSONObject;
 /** Keeps a book playing with the screen off, with its buttons on the lock screen, the headset and the car. */
 public class PlayService extends Service {
     private static final String CHANNEL = "playing";
-    private static PlayService on;
+    static PlayService on;
     private static JSONObject last;
 
     /** From the page: what plays now, or an empty object when the book is closed. */
@@ -171,7 +171,7 @@ public class PlayService extends Service {
         main.removeCallbacks(tooLong);
         if (playing) awake.acquire(12 * 3600_000L);
         else {
-            if (awake.isHeld()) awake.release();
+            awake.acquire(10 * 60_000L); // the ring or the headset may press play again soon
             main.postDelayed(tooLong, 45 * 60_000L); // paused and forgotten
         }
     }

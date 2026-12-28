@@ -102,7 +102,7 @@ public class MainActivity extends Activity {
             panel = null;
         }
         if (web == null) {
-            web = new WebView(this);
+            web = new Awake(this);
             web.setBackgroundColor(getColor(R.color.paper));
             WebSettings s = web.getSettings();
             s.setJavaScriptEnabled(true);
@@ -117,6 +117,25 @@ public class MainActivity extends Activity {
             root.addView(web, 0, new FrameLayout.LayoutParams(-1, -1));
         }
         web.loadUrl(server() + "/");
+    }
+
+    /** Chromium puts a silent page in the background to sleep, and then no button could start it again. While a book
+     *  is open the page is not told that it left the screen. */
+    private static final class Awake extends WebView {
+        Awake(android.content.Context c) {
+            super(c);
+        }
+
+        @Override
+        protected void onWindowVisibilityChanged(int v) {
+            super.onWindowVisibilityChanged(PlayService.on != null ? VISIBLE : v);
+        }
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        call("here", 0); // it did not notice being away: catch up with the other devices
     }
 
     private final class Client extends WebViewClient {
