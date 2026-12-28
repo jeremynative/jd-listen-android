@@ -2,12 +2,14 @@ package jd.listen;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.DownloadManager;
 import android.content.ClipData;
 import android.content.Intent;
 import android.database.Cursor;
 import android.graphics.Insets;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.OpenableColumns;
@@ -217,6 +219,18 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void address() {
             MAIN.post(() -> ask(server()));
+        }
+
+        /** Saves a book as an MP3 in Downloads; Android shows how far it is. */
+        @JavascriptInterface
+        public void save(String path, String title) {
+            if (!path.startsWith("/api/books/")) return;
+            String name = title.replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]", " ").trim();
+            if (name.length() > 100) name = name.substring(0, 100).trim();
+            DownloadManager.Request r = new DownloadManager.Request(Uri.parse(server() + path)).setTitle(title).setMimeType("audio/mpeg")
+                .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, (name.isEmpty() ? "Book" : name) + ".mp3");
+            getSystemService(DownloadManager.class).enqueue(r);
         }
 
         // The sound: "book" is the book, "sample" a voice being tried.

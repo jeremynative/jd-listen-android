@@ -1,7 +1,11 @@
-- Music from another app can play along with a book: quieter under the voice, at full volume, or stopped as before.
-  Test: play music, then play a book; the music goes on, quieter.
+- Save a whole book as an MP3 in Downloads.
+  Test: open a book, tap the three dots, tap Save as MP3.
+- Share a web page to JD Listen and it opens as a book to listen to; slides and saved web pages can be shared too.
+  Test: in the browser tap Share, choose Add to JD Listen.
+- Music from another app can play along with a book: as loud as it is, quieter under the voice, or stopped as before.
+  Test: play music, then play a book; the music goes on.
   Test: tap the speed button in a book and choose under "Music from other apps".
-  Test: let a timer ring while a book plays; the book waits and goes on by itself.
+  Test: take a call while a book plays; the book waits and goes on by itself. (A timer rings over the book, unless you chose quieter or stopped.)
 - The ring, the headset and the lock screen can start a paused book again, and skip in it, with the screen off.
   Test: play a book, lock the phone, pause it, wait a minute or two, then press play and skip from the glasses or the lock screen.
 - First version: your library and player, with the book on the lock screen, headset buttons, and "Add to JD Listen" in the share menu.

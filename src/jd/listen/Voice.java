@@ -21,8 +21,8 @@ final class Voice implements AudioManager.OnAudioFocusChangeListener {
         void heard(String what);
     }
 
-    /** Music from other apps: "quieter" under the voice, "together" as loud as it was, or "stop". */
-    private static volatile String music = "quieter";
+    /** Music from other apps: "together" as loud as it was, "quieter" (its player may pause instead), or "stop". */
+    private static volatile String music = "together";
 
     private static final AudioAttributes KIND = new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build();
     private final Handler main = new Handler(Looper.getMainLooper());
