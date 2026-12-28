@@ -29,6 +29,7 @@ final class Voice implements AudioManager.OnAudioFocusChangeListener {
     private final AudioManager sound;
     private final Ear ear;
     private final Runnable again = this::askAgain;
+    private AudioManager.OnModeChangedListener calls;
     private MediaPlayer player;
     private AudioFocusRequest held;
     private float speed = 1;
@@ -38,11 +39,23 @@ final class Voice implements AudioManager.OnAudioFocusChangeListener {
         sound = c.getSystemService(AudioManager.class);
         this.ear = ear;
         // Playing along at full volume asks nothing of the phone, so nobody would say that a call came in.
-        if (Build.VERSION.SDK_INT >= 31) sound.addOnModeChangedListener(main::post, mode -> {
-            if (!music.equals("together")) return;
-            if (mode == AudioManager.MODE_NORMAL) comeBack();
-            else interrupt();
-        });
+        if (Build.VERSION.SDK_INT >= 31) {
+            calls = mode -> {
+                if (!music.equals("together")) return;
+                if (mode == AudioManager.MODE_NORMAL) comeBack();
+                else interrupt();
+            };
+            sound.addOnModeChangedListener(main::post, calls);
+        }
+    }
+
+    /** The app closes: without this the phone would hold on to the old screen and go on telling it about calls. */
+    synchronized void close() {
+        unload();
+        main.removeCallbacksAndMessages(null);
+        letGo();
+        if (Build.VERSION.SDK_INT >= 31 && calls != null) sound.removeOnModeChangedListener(calls);
+        calls = null;
     }
 
     synchronized void music(String how) {

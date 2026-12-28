@@ -143,7 +143,14 @@ public class MainActivity extends Activity {
     @Override
     protected void onStart() {
         super.onStart();
+        call("dark", 0);
         call("here", 0); // it did not notice being away: catch up with the other devices
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        call("dark", 1); // the page goes on with the screen off, but need not light every word
     }
 
     private final class Client extends WebViewClient {
@@ -490,8 +497,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         if (open == this) open = null;
-        book.unload();
-        sample.unload();
+        book.close();
+        sample.close();
         stopService(new Intent(this, PlayService.class));
         if (web != null) web.destroy();
         super.onDestroy();

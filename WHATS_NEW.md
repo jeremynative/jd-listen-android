@@ -1,3 +1,6 @@
+- Uses less battery with the screen off, brings a missing cover back on the lock screen by itself, and leaves nothing behind in memory when closed.
+  Test: play a book, lock the phone for a minute, unlock it; the lit word is where the voice is.
+  Test: with the phone locked, pause and play from the lock screen, the headset or the ring.
 - Add photos of pages, slides, RTF files and recordings from the app; a lecture or voice memo is written out on your PC and becomes a text to listen to.
   Test: tap Add, choose a file, pick a voice memo; after a while it is in the library.
   Test: tap Add, choose photos of pages, pick two photos.

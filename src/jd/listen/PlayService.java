@@ -63,7 +63,7 @@ public class PlayService extends Service {
     private String art = "", shown = "";
     private Bitmap cover;
     private double at;
-    private long when;
+    private long when, tried;
 
     private final BroadcastReceiver unplugged = new BroadcastReceiver() {
         @Override
@@ -182,7 +182,9 @@ public class PlayService extends Service {
     }
 
     private void fetch(String path) {
-        if (path.equals(art)) return;
+        // A cover that did not come (the PC was away for a moment) is asked for again after a minute.
+        if (path.equals(art) && (cover != null || path.isEmpty() || SystemClock.elapsedRealtime() - tried < 60_000)) return;
+        tried = SystemClock.elapsedRealtime();
         art = path;
         cover = null;
         if (path.isEmpty() || MainActivity.open == null) return;
@@ -195,7 +197,12 @@ public class PlayService extends Service {
                 c.setReadTimeout(8000);
                 try (InputStream in = c.getInputStream()) {
                     byte[] d = MainActivity.all(in);
-                    b = BitmapFactory.decodeByteArray(d, 0, d.length);
+                    BitmapFactory.Options o = new BitmapFactory.Options();
+                    o.inJustDecodeBounds = true;
+                    BitmapFactory.decodeByteArray(d, 0, d.length, o);
+                    o.inJustDecodeBounds = false;
+                    o.inSampleSize = Math.max(1, Integer.highestOneBit(Math.max(1, Math.max(o.outWidth, o.outHeight) / 512))); // big enough for the lock screen
+                    b = BitmapFactory.decodeByteArray(d, 0, d.length, o);
                 }
             } catch (IOException e) {
                 // Out of reach: the player shows no cover.
